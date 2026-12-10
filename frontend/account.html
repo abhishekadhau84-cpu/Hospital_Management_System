@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Account - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<main class="page gut"><div class="wrap" style="max-width:560px">
+  <h1>My account</h1><p class="small" id="who"></p>
+  <div class="panel"><h3><span>Change password</span></h3>
+    <form id="f" novalidate>
+      <div class="msg" id="m" role="alert"></div>
+      <div class="fld" style="margin-bottom:12px"><label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password" required></div>
+      <div class="fld" style="margin-bottom:12px"><label for="np">New password</label><input id="np" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+      <div class="fld" style="margin-bottom:16px"><label for="np2">Confirm new password</label><input id="np2" type="password" autocomplete="new-password" required></div>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </div>
+</div></main>
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+var u=HMS.guard('any');
+if(u){ HMS.nav('account'); HMS.$('who').textContent=u.fullName+' | '+u.email+' | '+u.role.toLowerCase();
+  HMS.$('f').onsubmit=function(e){ e.preventDefault(); HMS.hide('m');
+    if(HMS.$('np').value.length<8){ HMS.show('m','New password must be at least 8 characters.'); return; }
+    if(HMS.$('np').value!==HMS.$('np2').value){ HMS.show('m','The new passwords do not match.'); return; }
+    HMS.call('/api/auth/change-password',{method:'POST',body:{currentPassword:HMS.$('cur').value,newPassword:HMS.$('np').value}})
+    .then(function(){ HMS.$('f').reset(); HMS.show('m','Password changed.','ok'); }).catch(function(err){ HMS.show('m',err.message); }); };
+}
+
+</script>
+</body></html>

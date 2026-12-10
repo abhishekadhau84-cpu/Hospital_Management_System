@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My care - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<main class="page gut"><div class="wrap">
+  <h1 id="hi">My care</h1><p class="small" id="mrn"></p>
+  <div class="row" style="margin:14px 0"><button class="btn sm ghost" id="exp" type="button">Download my record</button></div>
+  <div class="msg" id="m" role="alert"></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3><span>My details</span></h3>
+      <dl class="kv" id="kv" style="margin-bottom:20px"></dl>
+      <form id="pf" novalidate>
+        <div class="msg" id="pm" role="alert"></div>
+        <div class="two" style="margin-bottom:12px">
+          <div class="fld"><label for="p_phone">Phone</label><input id="p_phone" type="tel"></div>
+          <div class="fld"><label for="p_blood">Blood group</label><select id="p_blood"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        </div>
+        <div class="fld" style="margin-bottom:12px"><label for="p_addr">Address</label><input id="p_addr"></div>
+        <div class="fld" style="margin-bottom:12px"><label for="p_emg">Emergency contact</label><input id="p_emg" placeholder="Name and phone"></div>
+        <div class="fld" style="margin-bottom:14px"><label for="p_all">Allergies</label><input id="p_all" placeholder="For example penicillin"></div>
+        <button class="btn" type="submit">Save details</button>
+      </form>
+    </div>
+    <div class="panel"><h3><span>Book an appointment</span></h3>
+      <form id="bf" novalidate>
+        <div class="msg" id="bm" role="alert"></div>
+        <div class="fld" style="margin-bottom:12px"><label for="b_doc">Doctor</label><select id="b_doc"></select></div>
+        <div class="two" style="margin-bottom:12px">
+          <div class="fld"><label for="b_when">Date and time</label><input id="b_when" type="datetime-local" required></div>
+          <div class="fld"><label for="b_dur">Minutes</label><input id="b_dur" type="number" min="5" max="240" value="30"></div>
+        </div>
+        <div class="fld" style="margin-bottom:14px"><label for="b_reason">Reason for visit</label><input id="b_reason"></div>
+        <button class="btn" type="submit">Book appointment</button>
+      </form>
+    </div>
+  </div>
+  <div class="panel"><h3><span>My appointments</span></h3><div id="appts"></div></div>
+  <div class="panel"><h3><span>My prescriptions</span></h3><div id="rx"></div></div>
+  <div class="panel"><h3><span>My bills</span></h3><div id="bills"></div></div>
+</div></main>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+var u=HMS.guard('patient');
+if(u){ HMS.nav('portal'); start(); }
+function start(){
+  HMS.call('/api/me/doctors').then(function(ds){ var s=HMS.$('b_doc'); ds.forEach(function(d){ s.appendChild(HMS.el('option',{value:d.id,text:d.fullName+', '+d.specialization})); }); }).catch(function(e){ HMS.show('m',e.message); });
+  load();
+  HMS.$('exp').onclick=function(){ HMS.call('/api/me/export').then(function(d){ HMS.download('my-record-'+d.patient.mrn+'.json',d); }).catch(function(e){ HMS.show('m',e.message); }); };
+  HMS.$('pf').onsubmit=function(e){ e.preventDefault(); HMS.hide('pm');
+    HMS.call('/api/me/patient',{method:'PUT',body:{phone:HMS.$('p_phone').value,address:HMS.$('p_addr').value,bloodGroup:HMS.$('p_blood').value||null,emergencyContact:HMS.$('p_emg').value,allergies:HMS.$('p_all').value}})
+    .then(function(){ HMS.show('pm','Details saved.','ok'); load(); }).catch(function(err){ HMS.show('pm',err.message); }); };
+  HMS.$('bf').onsubmit=function(e){ e.preventDefault(); HMS.hide('bm');
+    if(!HMS.$('b_when').value){ HMS.show('bm','Choose a date and time.'); return; }
+    HMS.call('/api/me/appointments',{method:'POST',body:{doctorId:+HMS.$('b_doc').value,startsAt:HMS.$('b_when').value,durationMinutes:+HMS.$('b_dur').value||30,reason:HMS.$('b_reason').value}})
+    .then(function(){ HMS.show('bm','Appointment booked.','ok'); load(); }).catch(function(err){ HMS.show('bm',err.message); }); };
+}
+function load(){
+  Promise.all([HMS.call('/api/me/patient'),HMS.call('/api/me/appointments'),HMS.call('/api/me/bills'),HMS.call('/api/me/prescriptions')]).then(function(r){
+    var p=r[0]; HMS.hide('m');
+    HMS.$('hi').textContent='Hello, '+p.fullName.split(' ')[0]; HMS.$('mrn').textContent='Medical record number '+p.mrn;
+    var kv=HMS.$('kv'); kv.textContent='';
+    [['Name',p.fullName],['Date of birth',HMS.date(p.dateOfBirth)],['Gender',p.gender.toLowerCase()]].forEach(function(x){ kv.appendChild(HMS.el('dt',{text:x[0]})); kv.appendChild(HMS.el('dd',{text:x[1]})); });
+    HMS.$('p_phone').value=p.phone||''; HMS.$('p_addr').value=p.address||''; HMS.$('p_blood').value=p.bloodGroup||''; HMS.$('p_emg').value=p.emergencyContact||''; HMS.$('p_all').value=p.allergies||'';
+    var A=HMS.$('appts'); A.textContent='';
+    A.appendChild(HMS.table([
+      {h:'When',f:function(a){ return HMS.dt(a.startsAt); }},
+      {h:'Doctor',f:function(a){ return a.doctor.fullName; }},
+      {h:'Reason',f:function(a){ return a.reason||'-'; }},
+      {h:'Status',f:function(a){ return HMS.tag(a.status); }},
+      {h:'',f:function(a){ if(a.status!=='SCHEDULED') return ''; return HMS.el('button',{'class':'btn sm danger',type:'button',text:'Cancel',onclick:function(){ HMS.call('/api/me/appointments/'+a.id+'/cancel',{method:'PATCH'}).then(load).catch(function(e){ HMS.show('m',e.message); }); }}); }}
+    ],r[1],'No appointments yet. Book one above.'));
+    var B=HMS.$('bills'); B.textContent='';
+    B.appendChild(HMS.table([
+      {h:'Issued',f:function(b){ return HMS.date(b.issuedAt); }},
+      {h:'Description',f:function(b){ return b.description||'-'; }},
+      {h:'Amount',num:true,f:function(b){ return HMS.money(b.amount); }},
+      {h:'Status',f:function(b){ return HMS.tag(b.status); }}
+    ],r[2],'No bills.'));
+    var RX=HMS.$('rx'); RX.textContent='';
+    RX.appendChild(HMS.table([{h:'Date',f:function(x){ return HMS.date(x.createdAt); }},{h:'Drug',f:function(x){ return x.drug+' '+x.dose; }},{h:'How',f:function(x){ return x.frequency+' for '+x.durationDays+' days'+(x.instructions?' ('+x.instructions+')':''); }},{h:'Doctor',f:function(x){ return x.prescriber; }}],r[3],'No prescriptions.'));
+  }).catch(function(e){ HMS.show('m',e.message); });
+}
+
+</script>
+</body></html>

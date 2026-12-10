@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Patients - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<main class="page gut"><div class="wrap">
+  <h1>Patients</h1><p class="small" id="who"></p>
+  <div class="msg" id="m" role="alert"></div>
+  <div class="cards">
+    <div class="stat"><b id="s1">-</b><span>Patients on record</span></div>
+    <div class="stat"><b id="s2">-</b><span>Currently admitted</span></div>
+    <div class="stat"><b id="s3">-</b><span>Beds occupied</span></div>
+  </div>
+  <div class="panel">
+    <h3><span>Patient list</span></h3>
+    <div class="search"><input id="q" type="search" placeholder="Search by name" aria-label="Search patients"></div>
+    <div id="list"></div>
+  </div>
+  <details class="panel"><summary>Register a new patient</summary>
+    <form id="nf" novalidate>
+      <div class="msg" id="nm" role="alert"></div>
+      <div class="two" style="margin-bottom:14px">
+        <div class="fld"><label for="n_name">Full name</label><input id="n_name" required></div>
+        <div class="fld"><label for="n_dob">Date of birth</label><input id="n_dob" type="date" required></div>
+        <div class="fld"><label for="n_gender">Gender</label><select id="n_gender"><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></select></div>
+        <div class="fld"><label for="n_phone">Phone</label><input id="n_phone" type="tel"></div>
+        <div class="fld"><label for="n_blood">Blood group</label><select id="n_blood"><option value="">Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="fld"><label for="n_addr">Address</label><input id="n_addr"></div>
+      </div>
+      <button class="btn" type="submit">Register patient</button>
+    </form>
+  </details>
+</div></main>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+var u=HMS.guard('staff');
+if(u){ HMS.nav('patients'); HMS.$('who').textContent='Signed in as '+u.fullName+' ('+u.role.toLowerCase()+')'; start(); }
+function start(){
+  HMS.$('n_dob').max=new Date().toISOString().slice(0,10);
+  loadList('');
+  Promise.all([HMS.call('/api/admissions/open'),HMS.call('/api/wards/occupancy')]).then(function(r){
+    HMS.$('s2').textContent=r[0].length;
+    var o=0,t=0; r[1].forEach(function(w){ o+=Number(w.occupied); t+=Number(w.total); }); HMS.$('s3').textContent=o+' / '+t;
+  }).catch(function(e){ HMS.show('m',e.message); });
+  var timer; HMS.$('q').oninput=function(){ clearTimeout(timer); var v=this.value; timer=setTimeout(function(){ loadList(v); },250); };
+  HMS.$('nf').onsubmit=function(e){
+    e.preventDefault(); HMS.hide('nm');
+    var v=function(id){ return HMS.$(id).value.trim(); };
+    if(!v('n_name')||!v('n_dob')){ HMS.show('nm','Name and date of birth are required.'); return; }
+    HMS.call('/api/patients',{method:'POST',body:{fullName:v('n_name'),dateOfBirth:v('n_dob'),gender:HMS.$('n_gender').value,phone:v('n_phone'),bloodGroup:HMS.$('n_blood').value||null,address:v('n_addr')}})
+    .then(function(p){ location.href='patient.html?id='+p.id; }).catch(function(err){ HMS.show('nm',err.message); });
+  };
+}
+var total=null;
+function loadList(q){
+  HMS.call('/api/patients'+(q?'?q='+encodeURIComponent(q):'')).then(function(rows){
+    if(!q) HMS.$('s1').textContent=rows.length;
+    var box=HMS.$('list'); box.textContent='';
+    box.appendChild(HMS.table([
+      {h:'MRN',f:function(p){ return p.mrn; }},
+      {h:'Name',f:function(p){ return HMS.el('a',{href:'patient.html?id='+p.id,text:p.fullName,style:'color:var(--pulse)'}); }},
+      {h:'Age',f:function(p){ return String(HMS.age(p.dateOfBirth)); }},
+      {h:'Gender',f:function(p){ return p.gender.toLowerCase(); }},
+      {h:'Phone',f:function(p){ return p.phone||'-'; }},
+      {h:'Blood',f:function(p){ return p.bloodGroup||'-'; }},
+      {h:'',f:function(p){ return HMS.el('a',{'class':'btn sm ghost',href:'patient.html?id='+p.id,text:'Open'}); }}
+    ],rows,'No patients match your search.'));
+  }).catch(function(e){ HMS.show('m',e.message); });
+}
+
+</script>
+</body></html>

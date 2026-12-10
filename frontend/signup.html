@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Create account - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<div class="auth">
+  <div class="side gut"><p class="eyebrow">For patients</p><h1>Your care, in <em>one place</em>.</h1><p class="lede">Create a patient account to keep your details current, book appointments and see your bills.</p></div>
+  <div class="form gut">
+    <form id="f" novalidate>
+      <h2>Create account</h2>
+      <div class="msg" id="m" role="alert"></div>
+      <div class="fld"><label for="name">Full name</label><input id="name" autocomplete="name" required></div>
+      <div class="fld"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="two">
+        <div class="fld"><label for="dob">Date of birth</label><input id="dob" type="date" required></div>
+        <div class="fld"><label for="gender">Gender</label><select id="gender"><option value="FEMALE">Female</option><option value="MALE">Male</option><option value="OTHER">Other</option></select></div>
+      </div>
+      <div class="fld"><label for="phone">Phone (optional)</label><input id="phone" type="tel" autocomplete="tel"></div>
+      <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></div>
+      <div class="fld"><label for="pw2">Confirm password</label><input id="pw2" type="password" autocomplete="new-password" required></div>
+      <button class="btn" id="go" type="submit">Create account</button>
+      <p class="small">Already registered? <a href="login.html" style="color:var(--pulse)">Sign in</a></p>
+    </form>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+HMS.nav('signup');
+if(HMS.user() && HMS.token()) location.replace(HMS.home());
+HMS.$('dob').max=new Date().toISOString().slice(0,10);
+HMS.$('f').onsubmit=function(e){
+  e.preventDefault(); HMS.hide('m');
+  var v=function(id){ return HMS.$(id).value.trim(); };
+  if(!v('name')||!v('email')||!v('dob')){ HMS.show('m','Fill in your name, email and date of birth.'); return; }
+  if(HMS.$('pw').value.length<8){ HMS.show('m','Password must be at least 8 characters.'); return; }
+  if(HMS.$('pw').value!==HMS.$('pw2').value){ HMS.show('m','The two passwords do not match.'); return; }
+  var b=HMS.$('go'); b.disabled=true; b.textContent='Creating...';
+  HMS.call('/api/auth/register',{method:'POST',anon:true,body:{fullName:v('name'),email:v('email'),password:HMS.$('pw').value,dateOfBirth:v('dob'),gender:HMS.$('gender').value,phone:v('phone')}})
+  .then(function(res){ HMS.save(res); location.href=HMS.home(res.user); })
+  .catch(function(err){ HMS.show('m',err.message); b.disabled=false; b.textContent='Create account'; });
+};
+
+</script>
+</body></html>

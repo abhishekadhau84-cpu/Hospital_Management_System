@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<div class="auth">
+  <div class="side gut"><p class="eyebrow">Wardline Hospital OS</p><h1>Welcome <em>back</em>.</h1><p class="lede">Sign in to see your appointments and bills, or to run your ward.</p></div>
+  <div class="form gut">
+    <form id="f" novalidate>
+      <h2>Sign in</h2>
+      <div class="msg" id="m" role="alert"></div>
+      <div class="fld"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="fld"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <label class="chk"><input id="show" type="checkbox"> Show password</label>
+      <button class="btn" id="go" type="submit">Sign in</button>
+      <p class="small">New patient? <a href="signup.html" style="color:var(--pulse)">Create an account</a></p>
+    </form>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+HMS.nav('login');
+if(HMS.user() && HMS.token()) location.replace(HMS.home());
+if(location.search.indexOf('expired')>-1) HMS.show('m','Your session ended. Please sign in again.','ok');
+HMS.$('show').onchange=function(){ HMS.$('pw').type=this.checked?'text':'password'; };
+HMS.$('f').onsubmit=function(e){
+  e.preventDefault(); HMS.hide('m');
+  var email=HMS.$('email').value.trim(), pw=HMS.$('pw').value;
+  if(!email||!pw){ HMS.show('m','Enter your email and password.'); return; }
+  var b=HMS.$('go'); b.disabled=true; b.textContent='Signing in...';
+  HMS.call('/api/auth/login',{method:'POST',anon:true,body:{email:email,password:pw}}).then(function(res){ HMS.save(res); location.href=HMS.home(res.user); })
+  .catch(function(err){ HMS.show('m',err.message); b.disabled=false; b.textContent='Sign in'; });
+};
+
+</script>
+</body></html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Patient details - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<main class="page gut"><div class="wrap">
+  <p class="small"><a href="patients.html" style="color:var(--pulse)">&larr; All patients</a></p>
+  <h1 id="pname">Patient</h1><p class="small" id="pmrn"></p>
+  <div class="row" id="pact" style="margin:14px 0"></div>
+  <div class="msg" id="m" role="alert"></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3><span>Profile</span></h3><dl class="kv" id="kv"></dl></div>
+    <div class="panel"><h3><span>Book appointment</span></h3>
+      <form id="bf" novalidate>
+        <div class="msg" id="bm" role="alert"></div>
+        <div class="fld" style="margin-bottom:12px"><label for="b_doc">Doctor</label><select id="b_doc"></select></div>
+        <div class="two" style="margin-bottom:12px">
+          <div class="fld"><label for="b_when">Date and time</label><input id="b_when" type="datetime-local" required></div>
+          <div class="fld"><label for="b_dur">Minutes</label><input id="b_dur" type="number" min="5" max="240" value="30"></div>
+        </div>
+        <div class="fld" style="margin-bottom:14px"><label for="b_reason">Reason</label><input id="b_reason"></div>
+        <button class="btn" type="submit">Book</button>
+      </form>
+    </div>
+  </div>
+  <div class="panel"><h3><span>Appointments</span></h3><div id="appts"></div></div>
+  <div class="panel"><h3><span>Admissions</span></h3><div id="adms"></div></div>
+  <div class="grid2">
+    <div class="panel"><h3><span>Clinical notes</span></h3><div id="notes"></div>
+      <form id="nf" style="margin-top:18px" novalidate>
+        <div class="msg" id="nm" role="alert"></div>
+        <div class="fld" style="margin-bottom:12px"><label for="n_text">New note</label><textarea id="n_text" rows="3" maxlength="2000"></textarea></div>
+        <button class="btn sm" type="submit">Add note</button>
+      </form>
+    </div>
+    <div class="panel"><h3><span>Prescriptions</span></h3><div id="rxl"></div>
+      <form id="xf" style="margin-top:18px" novalidate>
+        <div class="msg" id="xm" role="alert"></div>
+        <div class="two" style="margin-bottom:12px">
+          <div class="fld"><label for="x_drug">Drug</label><input id="x_drug"></div>
+          <div class="fld"><label for="x_dose">Dose</label><input id="x_dose" placeholder="500 mg"></div>
+          <div class="fld"><label for="x_freq">Frequency</label><input id="x_freq" placeholder="Twice daily"></div>
+          <div class="fld"><label for="x_days">Days</label><input id="x_days" type="number" min="1" max="365" value="5"></div>
+        </div>
+        <div class="fld" style="margin-bottom:12px"><label for="x_ins">Instructions</label><input id="x_ins" placeholder="After food"></div>
+        <button class="btn sm" type="submit">Add prescription</button>
+      </form>
+    </div>
+  </div>
+  <div class="panel"><h3><span>Bills</span></h3><div id="bills"></div>
+    <form id="rf" style="margin-top:18px" novalidate>
+      <div class="msg" id="rm" role="alert"></div>
+      <div class="two" style="margin-bottom:12px">
+        <div class="fld"><label for="r_desc">Description</label><input id="r_desc" placeholder="Consultation"></div>
+        <div class="fld"><label for="r_amt">Amount (INR)</label><input id="r_amt" type="number" min="0" step="0.01"></div>
+      </div>
+      <button class="btn sm" type="submit">Raise bill</button>
+    </form>
+  </div>
+</div></main>
+
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+var u=HMS.guard('staff'), id=new URLSearchParams(location.search).get('id');
+if(u){ HMS.nav('patients'); if(!id){ HMS.show('m','No patient selected.'); } else { start(); } }
+function start(){
+  HMS.call('/api/doctors').then(function(ds){ var s=HMS.$('b_doc'); ds.filter(function(d){return d.active}).forEach(function(d){ s.appendChild(HMS.el('option',{value:d.id,text:d.fullName+', '+d.specialization})); }); });
+  load(); setupClin(); loadClin();
+  HMS.$('bf').onsubmit=function(e){ e.preventDefault(); HMS.hide('bm');
+    if(!HMS.$('b_when').value){ HMS.show('bm','Choose a date and time.'); return; }
+    HMS.call('/api/appointments',{method:'POST',body:{patientId:+id,doctorId:+HMS.$('b_doc').value,startsAt:HMS.$('b_when').value,durationMinutes:+HMS.$('b_dur').value||30,reason:HMS.$('b_reason').value}})
+    .then(function(){ HMS.show('bm','Appointment booked.','ok'); load(); }).catch(function(err){ HMS.show('bm',err.message); }); };
+  HMS.$('rf').onsubmit=function(e){ e.preventDefault(); HMS.hide('rm');
+    var a=parseFloat(HMS.$('r_amt').value); if(isNaN(a)||a<0){ HMS.show('rm','Enter an amount.'); return; }
+    HMS.call('/api/bills',{method:'POST',body:{patientId:+id,description:HMS.$('r_desc').value,amount:a}})
+    .then(function(){ HMS.$('r_desc').value=''; HMS.$('r_amt').value=''; HMS.show('rm','Bill raised.','ok'); load(); }).catch(function(err){ HMS.show('rm',err.message); }); };
+}
+var CAN_NOTE=['ADMIN','DOCTOR','NURSE'], CAN_RX=['ADMIN','DOCTOR'];
+function setupClin(){
+  var pact=HMS.$('pact');
+  if(u.role==='ADMIN'||u.role==='DOCTOR') pact.appendChild(HMS.el('button',{'class':'btn sm ghost',type:'button',text:'Download full record',onclick:function(){
+    HMS.call('/api/patients/'+id+'/export').then(function(d){ HMS.download('patient-'+d.patient.mrn+'.json',d); }).catch(function(e){ HMS.show('m',e.message); }); }}));
+  if(u.role==='ADMIN'){
+    var reason=HMS.el('input',{id:'arch_reason',placeholder:'Reason for archiving','aria-label':'Reason for archiving',style:'max-width:260px'});
+    pact.appendChild(reason);
+    pact.appendChild(HMS.el('button',{'class':'btn sm danger',type:'button',text:'Archive patient',onclick:function(){
+      if(!reason.value.trim()){ HMS.show('m','Enter a reason first.'); return; }
+      HMS.call('/api/admin/patients/'+id+'/archive',{method:'POST',body:{reason:reason.value.trim()}}).then(function(){ location.href='patients.html'; }).catch(function(e){ HMS.show('m',e.message); }); }}));
+  }
+  if(CAN_NOTE.indexOf(u.role)<0) HMS.$('nf').style.display='none';
+  if(CAN_RX.indexOf(u.role)<0) HMS.$('xf').style.display='none';
+  HMS.$('nf').onsubmit=function(e){ e.preventDefault(); HMS.hide('nm');
+    if(!HMS.$('n_text').value.trim()){ HMS.show('nm','Write a note first.'); return; }
+    HMS.call('/api/patients/'+id+'/notes',{method:'POST',body:{note:HMS.$('n_text').value}}).then(function(){ HMS.$('n_text').value=''; loadClin(); }).catch(function(err){ HMS.show('nm',err.message); }); };
+  HMS.$('xf').onsubmit=function(e){ e.preventDefault(); HMS.hide('xm');
+    HMS.call('/api/patients/'+id+'/prescriptions',{method:'POST',body:{drug:HMS.$('x_drug').value,dose:HMS.$('x_dose').value,frequency:HMS.$('x_freq').value,durationDays:+HMS.$('x_days').value,instructions:HMS.$('x_ins').value}})
+    .then(function(){ HMS.$('xf').reset(); HMS.$('x_days').value=5; loadClin(); }).catch(function(err){ HMS.show('xm',err.message); }); };
+}
+function loadClin(){
+  var N=HMS.$('notes'), R=HMS.$('rxl');
+  if(CAN_NOTE.indexOf(u.role)<0){ N.textContent='Clinical notes are visible to doctors, nurses and admins.'; R.textContent='Prescriptions are visible to doctors, nurses and admins.'; N.className=R.className='empty'; return; }
+  HMS.call('/api/patients/'+id+'/notes').then(function(rows){ N.textContent='';
+    N.appendChild(HMS.table([{h:'When',f:function(n){ return HMS.dt(n.createdAt); }},{h:'By',f:function(n){ return n.author; }},{h:'Note',f:function(n){ return n.note; }}],rows,'No notes yet.')); }).catch(function(e){ N.textContent=e.message; });
+  HMS.call('/api/patients/'+id+'/prescriptions').then(function(rows){ R.textContent='';
+    R.appendChild(HMS.table([{h:'Date',f:function(x){ return HMS.date(x.createdAt); }},{h:'Drug',f:function(x){ return x.drug+' '+x.dose; }},{h:'How',f:function(x){ return x.frequency+' for '+x.durationDays+' days'+(x.instructions?' ('+x.instructions+')':''); }},{h:'By',f:function(x){ return x.prescriber; }}],rows,'No prescriptions yet.')); }).catch(function(e){ R.textContent=e.message; });
+}
+function setStatus(a,v){ HMS.call('/api/appointments/'+a.id+'/status?value='+v,{method:'PATCH'}).then(load).catch(function(e){ HMS.show('m',e.message); }); }
+function load(){
+  Promise.all([HMS.call('/api/patients/'+id),HMS.call('/api/patients/'+id+'/appointments'),HMS.call('/api/patients/'+id+'/admissions'),HMS.call('/api/patients/'+id+'/bills')]).then(function(r){
+    var p=r[0]; HMS.hide('m');
+    HMS.$('pname').textContent=p.fullName; HMS.$('pmrn').textContent=p.mrn+' | registered '+HMS.date(p.createdAt);
+    var kv=HMS.$('kv'); kv.textContent='';
+    [['Age',HMS.age(p.dateOfBirth)+' (born '+HMS.date(p.dateOfBirth)+')'],['Gender',p.gender.toLowerCase()],['Phone',p.phone||'-'],['Blood group',p.bloodGroup||'-'],['Address',p.address||'-'],['Allergies',p.allergies||'None recorded'],['Emergency contact',p.emergencyContact||'-']].forEach(function(x){ kv.appendChild(HMS.el('dt',{text:x[0]})); kv.appendChild(HMS.el('dd',{text:String(x[1])})); });
+    var A=HMS.$('appts'); A.textContent='';
+    A.appendChild(HMS.table([
+      {h:'When',f:function(a){ return HMS.dt(a.startsAt); }},
+      {h:'Doctor',f:function(a){ return a.doctor.fullName; }},
+      {h:'Reason',f:function(a){ return a.reason||'-'; }},
+      {h:'Status',f:function(a){ return HMS.tag(a.status); }},
+      {h:'',f:function(a){ if(a.status!=='SCHEDULED') return ''; return HMS.el('div',{'class':'acts'},[
+        HMS.el('button',{'class':'btn sm ghost',type:'button',text:'Complete',onclick:function(){ setStatus(a,'COMPLETED'); }}),
+        HMS.el('button',{'class':'btn sm ghost',type:'button',text:'No-show',onclick:function(){ setStatus(a,'NO_SHOW'); }}),
+        HMS.el('button',{'class':'btn sm danger',type:'button',text:'Cancel',onclick:function(){ setStatus(a,'CANCELLED'); }})]); }}
+    ],r[1],'No appointments yet.'));
+    var D=HMS.$('adms'); D.textContent='';
+    D.appendChild(HMS.table([
+      {h:'Admitted',f:function(a){ return HMS.dt(a.admittedAt); }},
+      {h:'Discharged',f:function(a){ return a.dischargedAt?HMS.dt(a.dischargedAt):HMS.el('span',{'class':'tag',text:'in hospital'}); }},
+      {h:'Bed',f:function(a){ return a.bed.ward.name+' / '+a.bed.label; }},
+      {h:'Doctor',f:function(a){ return a.doctor.fullName; }},
+      {h:'Diagnosis',f:function(a){ return a.diagnosis||'-'; }}
+    ],r[2],'No admissions.'));
+    var B=HMS.$('bills'); B.textContent='';
+    B.appendChild(HMS.table([
+      {h:'Issued',f:function(b){ return HMS.date(b.issuedAt); }},
+      {h:'Description',f:function(b){ return b.description||'-'; }},
+      {h:'Amount',num:true,f:function(b){ return HMS.money(b.amount); }},
+      {h:'Status',f:function(b){ return HMS.tag(b.status); }},
+      {h:'',f:function(b){ if(b.status!=='PENDING') return ''; return HMS.el('button',{'class':'btn sm ghost',type:'button',text:'Mark paid',onclick:function(){ HMS.call('/api/bills/'+b.id+'/pay',{method:'POST'}).then(load).catch(function(e){ HMS.show('m',e.message); }); }}); }}
+    ],r[3],'No bills.'));
+  }).catch(function(e){ HMS.show('m',e.message); });
+}
+
+</script>
+</body></html>

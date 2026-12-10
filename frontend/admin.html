@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin - Wardline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="nav"></div>
+
+<main class="page gut"><div class="wrap">
+  <h1>Administration</h1><p class="small">Staff accounts, the audit trail and archived patients. Admin only.</p>
+  <div class="msg" id="m" role="alert"></div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="panel"><h3><span>Create staff account</span></h3>
+      <form id="sf" novalidate>
+        <div class="msg" id="sm" role="alert"></div>
+        <div class="fld" style="margin-bottom:12px"><label for="s_name">Full name</label><input id="s_name" required></div>
+        <div class="fld" style="margin-bottom:12px"><label for="s_email">Email</label><input id="s_email" type="email" required></div>
+        <div class="two" style="margin-bottom:14px">
+          <div class="fld"><label for="s_role">Role</label><select id="s_role"><option value="DOCTOR">Doctor</option><option value="NURSE">Nurse</option><option value="RECEPTION">Reception</option><option value="ADMIN">Admin</option></select></div>
+          <div class="fld"><label for="s_pw">Temporary password</label><input id="s_pw" type="text" minlength="8" placeholder="At least 8 characters"></div>
+        </div>
+        <button class="btn" type="submit">Create account</button>
+      </form>
+    </div>
+    <div class="panel"><h3><span>Archived patients</span></h3><div id="arch"></div></div>
+  </div>
+  <div class="panel"><h3><span>Accounts</span></h3><div class="msg" id="um" role="alert"></div><div id="users"></div></div>
+  <div class="panel"><h3><span>Audit log (latest 100)</span><button class="btn sm ghost" id="rf" type="button">Refresh</button></h3><div id="audit"></div></div>
+</div></main>
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+
+var u=HMS.guard('staff');
+if(u && u.role!=='ADMIN'){ location.replace('patients.html'); u=null; }
+if(u){ HMS.nav('admin'); loadUsers(); loadArch(); loadAudit(); HMS.$('rf').onclick=loadAudit;
+  HMS.$('sf').onsubmit=function(e){ e.preventDefault(); HMS.hide('sm');
+    HMS.call('/api/admin/users',{method:'POST',body:{fullName:HMS.$('s_name').value.trim(),email:HMS.$('s_email').value.trim(),password:HMS.$('s_pw').value,role:HMS.$('s_role').value}})
+    .then(function(){ HMS.$('sf').reset(); HMS.show('sm','Account created. Give the temporary password to the user in person.','ok'); loadUsers(); }).catch(function(err){ HMS.show('sm',err.message); }); };
+}
+function loadUsers(){
+  HMS.call('/api/admin/users').then(function(rows){ var b=HMS.$('users'); b.textContent='';
+    b.appendChild(HMS.table([
+      {h:'Name',f:function(x){ return x.fullName; }},{h:'Email',f:function(x){ return x.email; }},
+      {h:'Role',f:function(x){ return HMS.el('span',{'class':'tag g',text:x.role.toLowerCase()}); }},
+      {h:'',f:function(x){ return HMS.el('button',{'class':'btn sm ghost',type:'button',text:'Reset password',onclick:function(){ reset(x); }}); }}
+    ],rows)); }).catch(function(e){ HMS.show('m',e.message); });
+}
+function reset(x){
+  var box=HMS.$('um'); HMS.hide('um');
+  var pw=window.prompt? window.prompt('New temporary password for '+x.email+' (at least 8 characters):') : null;
+  if(!pw){ HMS.show('um','Password reset cancelled. If your browser blocks the prompt, use the API: POST /api/admin/users/'+x.id+'/reset-password','ok'); return; }
+  HMS.call('/api/admin/users/'+x.id+'/reset-password',{method:'POST',body:{newPassword:pw}}).then(function(r){ HMS.show('um',r.status,'ok'); }).catch(function(e){ HMS.show('um',e.message); });
+}
+function loadArch(){
+  HMS.call('/api/admin/patients/archived').then(function(rows){ var b=HMS.$('arch'); b.textContent='';
+    b.appendChild(HMS.table([
+      {h:'Patient',f:function(p){ return p.fullName+' ('+p.mrn+')'; }},{h:'Archived',f:function(p){ return HMS.date(p.archivedAt); }},{h:'Reason',f:function(p){ return p.archiveReason||'-'; }},
+      {h:'',f:function(p){ return HMS.el('button',{'class':'btn sm ghost',type:'button',text:'Restore',onclick:function(){ HMS.call('/api/admin/patients/'+p.id+'/restore',{method:'POST'}).then(loadArch).catch(function(e){ HMS.show('m',e.message); }); }}); }}
+    ],rows,'No archived patients.')); }).catch(function(e){ HMS.show('m',e.message); });
+}
+function loadAudit(){
+  HMS.call('/api/admin/audit?limit=100').then(function(rows){ var b=HMS.$('audit'); b.textContent='';
+    b.appendChild(HMS.table([
+      {h:'Time',f:function(a){ return HMS.dt(a.createdAt); }},{h:'Who',f:function(a){ return a.actor||'-'; }},
+      {h:'Action',f:function(a){ return a.method+' '+a.path; }},
+      {h:'Result',f:function(a){ return HMS.el('span',{'class':'tag '+(a.status<400?'':'x'),text:String(a.status)}); }},
+      {h:'Note',f:function(a){ return a.detail||''; }},{h:'IP',f:function(a){ return a.ip||''; }}
+    ],rows,'Nothing logged yet.')); }).catch(function(e){ HMS.show('m',e.message); });
+}
+
+</script>
+</body></html>

@@ -1,0 +1,439 @@
+<title>Wardline Hospital OS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<style>
+/* Layout: full-bleed dark hero with a living ECG point-field, floating dock nav, two paper cards; sections below on the same ink. */
+:root{
+  --ink:#06181a; --ink-2:#0b2326; --line:rgba(236,250,246,.14);
+  --fg:#f3fbf8; --fg-soft:rgba(243,251,248,.72); --fg-faint:rgba(243,251,248,.46);
+  --paper:#eef6f2; --paper-ink:#0c2a2c; --paper-soft:#4d6b6a;
+  --pulse:#5be3c1; --alert:#ff7a5c; --warn:#ffcf66;
+  --font:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--fg);font-family:var(--font);font-weight:300;line-height:1.55;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pulse);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:760px;height:min(100vh,900px);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding-inline:max(16px,env(safe-area-inset-left,0px));overflow:hidden;
+  background:radial-gradient(90% 70% at 70% 40%,#0f3a3a 0%,var(--ink) 70%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,24,26,.82) 0%,rgba(6,24,26,.35) 45%,transparent 70%),linear-gradient(0deg,var(--ink) 0%,transparent 22%)}
+.hero-in{position:relative;z-index:2;max-width:1280px;margin:0 auto;height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto 1fr auto;gap:0 40px;padding-block:24px 40px}
+
+.dock{grid-column:1/-1;justify-self:center;display:flex;align-items:center;gap:6px;padding:8px;border-radius:22px;
+  background:rgba(14,40,42,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);position:relative;max-width:100%}
+.dock::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--ang,0deg),transparent 0 70%,rgba(91,227,193,.9) 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--paper);display:grid;place-items:center;flex:none}
+.mark svg{width:22px;height:22px}
+.dock a.item{display:block;padding:10px 16px;border-radius:14px;text-decoration:none;font-size:14px;color:var(--fg-soft);transform:scale(var(--s,1));transform-origin:50% 100%;transition:background .2s,color .2s;white-space:nowrap}
+.dock a.item:hover{color:var(--fg)}
+.dock a.item.on{background:var(--paper);color:var(--paper-ink);font-weight:400}
+
+.copy{grid-row:2;align-self:center;padding-top:20px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pulse);font-weight:400;display:flex;align-items:center;gap:10px;margin:0 0 22px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--pulse);box-shadow:0 0 0 0 rgba(91,227,193,.6);animation:beat 1.4s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(91,227,193,.55)}70%,100%{box-shadow:0 0 0 12px rgba(91,227,193,0)}}
+h1{font-weight:300;font-size:clamp(40px,6.2vw,92px);line-height:1;letter-spacing:-.035em;margin:0 0 26px;text-wrap:balance}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.08em}
+h1 .ln span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+h1 .ln:nth-child(2) span{animation-delay:.12s}
+h1 em{font-style:normal;color:var(--pulse)}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+.lede{max-width:46ch;font-size:clamp(15px,1.5vw,19px);color:var(--fg-soft);margin:0 0 32px;animation:fade .9s .35s both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cta{display:flex;flex-wrap:wrap;gap:12px;animation:fade .9s .5s both}
+
+/* liquid-metal style buttons */
+.btn{--mx:50%;--my:50%;position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;border:0;cursor:pointer;
+  font:400 15px var(--font);text-decoration:none;color:var(--paper-ink);overflow:hidden;isolation:isolate;
+  background:radial-gradient(120px 90px at var(--mx) var(--my),#fff 0%,rgba(255,255,255,0) 70%),linear-gradient(135deg,#c9fff0 0%,#7fe9cf 40%,#e8fffa 55%,#59d8b7 100%);
+  box-shadow:0 10px 30px -8px rgba(91,227,193,.55),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active .rip{animation:rip .6s}
+.btn.ghost{color:var(--fg);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(10px)}
+.btn.ghost::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110px 80px at var(--mx) var(--my),rgba(91,227,193,.35),transparent 70%)}
+.rip{position:absolute;left:var(--mx);top:var(--my);width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.7);opacity:0;z-index:-1}
+@keyframes rip{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(30)}}
+
+/* cards */
+.cards{grid-row:2;grid-column:2;align-self:center;justify-self:end;display:grid;gap:16px;width:min(100%,400px);transform:translate3d(calc(var(--px,0)*10px),calc(var(--py,0)*8px),0)}
+.card{background:var(--paper);color:var(--paper-ink);border-radius:22px;padding:22px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6);animation:fade .9s both}
+.card:nth-child(1){animation-delay:.6s}.card:nth-child(2){animation-delay:.75s;margin-left:36px}
+.card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;color:var(--paper-soft);margin:0 0 14px;display:flex;justify-content:space-between;gap:8px}
+.card h2 b{font-weight:400;color:var(--paper-ink)}
+.ward{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-size:14px;margin-bottom:12px}
+.ward .bar{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(12,42,44,.1);overflow:hidden}
+.ward .bar i{display:block;height:100%;border-radius:6px;background:var(--fill,#2fb594);width:var(--w)}
+.ward span:last-child{font-variant-numeric:tabular-nums;color:var(--paper-soft)}
+.big{font-size:44px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(47,181,148,.15);color:#0d6b57;font-weight:400}
+.pill.w{background:rgba(255,122,92,.18);color:#a33a20}
+.note{font-size:11px;color:var(--paper-soft);margin:10px 0 0}
+
+.foot{grid-row:3;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 40px;color:var(--fg-faint);font-size:13px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}
+.foot b{color:var(--fg);font-weight:400;font-variant-numeric:tabular-nums}
+
+/* ---------- sections ---------- */
+section.s{padding-block:clamp(64px,9vw,120px)}
+.s h2.t{font-weight:300;font-size:clamp(30px,4.2vw,56px);letter-spacing:-.03em;line-height:1.05;margin:0 0 18px;max-width:18ch;text-wrap:balance}
+.s p.sub{color:var(--fg-soft);max-width:56ch;margin:0 0 48px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.mod{background:var(--ink);padding:28px;display:flex;flex-direction:column;gap:12px;min-width:0;transition:background .25s}
+.mod:hover{background:var(--ink-2)}
+.mod .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pulse)}
+.mod h3{margin:0;font-weight:400;font-size:20px;letter-spacing:-.01em}
+.mod p{margin:0;color:var(--fg-soft);font-size:15px}
+.mod svg{width:100%;height:56px;margin-top:auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:center}
+.board{background:var(--ink-2);border:1px solid var(--line);border-radius:24px;padding:24px;min-width:0}
+.board h3{margin:0 0 16px;font-weight:400;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint);display:flex;justify-content:space-between}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.bed{aspect-ratio:1.25;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg-soft);cursor:pointer;background:transparent;font-family:var(--font);transition:transform .15s}
+.bed:hover{transform:translateY(-2px)}
+.bed.occ{background:rgba(91,227,193,.16);border-color:rgba(91,227,193,.4);color:var(--fg)}
+.bed.crit{background:rgba(255,122,92,.2);border-color:rgba(255,122,92,.6);color:var(--fg)}
+.bed.clean{background:rgba(255,207,102,.14);border-color:rgba(255,207,102,.5)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;font-size:12px;color:var(--fg-soft)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.readout{margin-top:16px;font-size:14px;color:var(--fg-soft);min-height:44px}
+.steps{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps time{font-variant-numeric:tabular-nums;color:var(--pulse);font-size:14px}
+.steps b{font-weight:400;display:block}
+.steps span{color:var(--fg-soft);font-size:14px}
+.end{text-align:left;padding-block:clamp(64px,9vw,110px);border-top:1px solid var(--line)}
+.end h2{font-weight:300;font-size:clamp(34px,5.5vw,76px);letter-spacing:-.035em;line-height:1;margin:0 0 28px;max-width:16ch;text-wrap:balance}
+footer{padding-block:28px 40px;color:var(--fg-faint);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+
+.act{display:grid;gap:10px;margin-top:12px}
+.act select,.act input{width:100%;font:300 14px var(--font);color:var(--fg);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.act select option{background:var(--ink)}
+.act button,.wsel{font:400 14px var(--font);border-radius:99px;border:1px solid var(--line);background:rgba(91,227,193,.16);color:var(--fg);padding:10px 18px;cursor:pointer}
+.act button:hover{border-color:var(--pulse)}
+.wsel{background:var(--ink);margin-bottom:14px;width:100%;border-radius:10px}
+.err{color:var(--alert)}
+@media (max-width:900px){
+  .hero{height:auto;min-height:0}
+  .hero-in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:28px;padding-block:20px 28px}
+  .copy,.cards{grid-row:auto;grid-column:1}
+  .cards{justify-self:stretch;width:100%}.card:nth-child(2){margin-left:0}
+  .foot{grid-row:auto}
+  .dock a.item{padding:9px 11px;font-size:13px}.dock a.item:nth-child(n+5){display:none}
+  .split{grid-template-columns:minmax(0,1fr);gap:32px}
+  .hero::after{background:linear-gradient(0deg,var(--ink) 0%,rgba(6,24,26,.55) 60%,rgba(6,24,26,.7) 100%)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.eyebrow i{box-shadow:none}}
+</style>
+
+<div class="hero" id="top">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <nav class="dock" aria-label="Primary" id="dock">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0c2a2c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-6 4 12 2.5-6H22"/></svg></span>
+      <a class="item on" href="#top">Overview</a>
+      <a class="item" href="#wards">Wards</a>
+      <a class="item" href="#modules">Modules</a>
+      <a class="item" href="#day">Shift day</a>
+      <a class="item" href="#start">Pharmacy</a>
+      <a class="item" href="#start">Staff</a>
+    </nav>
+
+    <div class="copy">
+      <p class="eyebrow"><i></i>Wardline Hospital OS</p>
+      <h1><span class="ln"><span>A calmer hospital,</span></span><span class="ln"><span>one <em>ward</em> at a time.</span></span></h1>
+      <p class="lede">Beds, admissions, rosters, pharmacy and theatre lists on a single live board. Charge nurses see what is about to go wrong before the call comes in.</p>
+      <div class="cta">
+        <a class="btn" href="#start">Book a ward walkthrough<span class="rip"></span></a>
+        <a class="btn ghost" href="#wards">See the live board<span class="rip"></span></a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card" aria-label="Ward occupancy">
+        <h2><span>Ward occupancy</span><b>07:40</b></h2>
+        <div class="ward"><span>Emergency</span><span>31 / 36</span><div class="bar"><i style="--w:86%;--fill:#e2684a"></i></div></div>
+        <div class="ward"><span>Cardiology 4B</span><span>22 / 28</span><div class="bar"><i style="--w:78%"></i></div></div>
+        <div class="ward"><span>Maternity</span><span>14 / 24</span><div class="bar"><i style="--w:58%"></i></div></div>
+        <p class="note">Sample data for a 420-bed teaching hospital.</p>
+      </article>
+      <article class="card" aria-label="Today">
+        <h2><span>Discharges before noon</span><span class="pill">On target</span></h2>
+        <div class="row"><span class="big" id="dis">38</span><span style="font-size:14px;color:var(--paper-soft)">of 52 planned</span></div>
+      </article>
+    </div>
+
+    <div class="foot">
+      <span>Median ED wait <b>41 min</b> (was 68)</span>
+      <span>Bed turnaround <b>47 min</b></span>
+      <span>Drug round on time <b>97.2%</b></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="s" id="wards">
+    <h2 class="t">Every bed, in the state it is really in.</h2>
+    <p class="sub">The board reads from admissions, cleaning and nursing notes, so a bed is free only when it is clean, staffed and ready. Select a bed to see what the ward sees.</p>
+    <div class="split">
+      <div class="board" aria-label="Cardiology 4B bed board">
+        <h3><span>Cardiology 4B</span><span id="cnt">28 beds</span></h3>
+        <div class="beds" id="beds"></div>
+        <div class="legend"><span style="--c:rgba(91,227,193,.6)">Occupied</span><span style="--c:var(--alert)">Needs attention</span><span style="--c:var(--warn)">Awaiting clean</span><span style="--c:transparent;">Free</span></div>
+        <p class="readout" id="read" aria-live="polite">Select a bed.</p>
+        <div class="act" id="act"></div>
+      </div>
+      <ol class="steps">
+        <li><time>06:30</time><div><b>Handover with open items</b><span>Overnight notes arrive sorted by risk, not by bed number.</span></div></li>
+        <li><time>09:15</time><div><b>Discharge huddle</b><span>Pending transport, prescriptions and family calls in one list.</span></div></li>
+        <li><time>13:00</time><div><b>Theatre list reshuffle</b><span>A cancelled hip replacement frees a HDU bed and the board says so.</span></div></li>
+        <li><time>18:45</time><div><b>Evening surge forecast</b><span>ED arrivals predicted from the last 8 weeks, with a staffing gap flagged.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="s" id="modules">
+    <h2 class="t">Six modules, one patient record.</h2>
+    <p class="sub">Run only what you need first. Each module shares the same patient identifier, audit trail and role permissions.</p>
+    <div class="mods">
+      <div class="mod"><span class="tag">Flow</span><h3>Admissions and beds</h3><p>Pre-admission checks, bed assignment and transfers with HL7 and FHIR feeds.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><path d="M0 40h30l8-26 12 36 10-22h140" stroke-linejoin="round"/></svg></div>
+      <div class="mod"><span class="tag">People</span><h3>Rosters and credentials</h3><p>Rules for rest periods, licences and ward competencies applied as you roster.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><path d="M0 44c30-4 40-36 70-30s40 28 70 20 40-24 60-18"/></svg></div>
+      <div class="mod"><span class="tag">Medication</span><h3>Pharmacy and eMAR</h3><p>Barcode checks at the bedside, interaction alerts, controlled-drug counts.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><path d="M0 28h40M60 28h140"/><circle cx="50" cy="28" r="10"/></svg></div>
+      <div class="mod"><span class="tag">Surgery</span><h3>Theatre scheduling</h3><p>Case duration learned from surgeon and procedure, with turnover tracked per room.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><rect x="4" y="14" width="60" height="10" rx="5"/><rect x="50" y="32" width="90" height="10" rx="5"/><rect x="110" y="14" width="80" height="10" rx="5"/></svg></div>
+      <div class="mod"><span class="tag">Revenue</span><h3>Billing and coding</h3><p>ICD-10 suggestions from clinical notes and claims checked before they leave.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><path d="M4 48V30M44 48V18M84 48V34M124 48V10M164 48V24" stroke-linecap="round" stroke-width="6"/></svg></div>
+      <div class="mod"><span class="tag">Safety</span><h3>Audit and access</h3><p>Every chart view is logged. Break-glass access asks for a reason and alerts privacy staff.</p><svg viewBox="0 0 200 56" fill="none" stroke="#5be3c1" stroke-width="2"><path d="M100 4l36 12v16c0 12-16 20-36 24-20-4-36-12-36-24V16z"/></svg></div>
+    </div>
+  </section>
+
+  <section class="end" id="start">
+    <h2>Walk your busiest ward through it.</h2>
+    <div class="cta"><a class="btn" href="#top">Book a walkthrough<span class="rip"></span></a><a class="btn ghost" href="#modules">Read the module guide<span class="rip"></span></a></div>
+  </section>
+  <footer><span>Wardline Hospital OS</span><span>All figures on this page are sample data.</span></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js"></script>
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.querySelector('.hero');
+
+  /* pointer state shared by parallax, dock and rim */
+  var px=0, py=0, tx=0, ty=0, mouseX=-9999;
+  hero.addEventListener('pointermove', function(e){
+    var r = hero.getBoundingClientRect();
+    tx = (e.clientX - r.left)/r.width*2-1; ty = (e.clientY - r.top)/r.height*2-1; mouseX = e.clientX;
+  });
+  hero.addEventListener('pointerleave', function(){ tx=0; ty=0; mouseX=-9999; });
+
+  /* dock magnification */
+  var dock = document.getElementById('dock'), items = [].slice.call(dock.querySelectorAll('.item'));
+  var sc = items.map(function(){return {v:1,t:1}});
+  function dockFrame(){
+    items.forEach(function(el,i){
+      var r = el.getBoundingClientRect(), c = r.left + r.width/2, d = Math.abs(mouseX - c);
+      sc[i].t = mouseX > -999 ? 1 + 0.16*Math.max(0,1-d/130) : 1;
+      sc[i].v += (sc[i].t - sc[i].v)*0.18;
+      el.style.setProperty('--s', sc[i].v.toFixed(3));
+    });
+  }
+  dock.addEventListener('pointermove', function(e){
+    var r = dock.getBoundingClientRect();
+    var a = Math.atan2(e.clientY-(r.top+r.height/2), e.clientX-(r.left+r.width/2))*180/Math.PI+90;
+    dock.style.setProperty('--ang', a+'deg');
+  });
+  items.forEach(function(a){ a.addEventListener('click', function(){ items.forEach(function(x){x.classList.remove('on')}); a.classList.add('on'); }); });
+
+  /* button sheen */
+  [].forEach.call(document.querySelectorAll('.btn'), function(b){
+    b.addEventListener('pointermove', function(e){ var r=b.getBoundingClientRect(); b.style.setProperty('--mx',(e.clientX-r.left)+'px'); b.style.setProperty('--my',(e.clientY-r.top)+'px'); });
+    b.addEventListener('pointerdown', function(e){ var r=b.getBoundingClientRect(); b.style.setProperty('--mx',(e.clientX-r.left)+'px'); b.style.setProperty('--my',(e.clientY-r.top)+'px'); var s=b.querySelector('.rip'); s.style.animation='none'; void s.offsetWidth; s.style.animation=''; });
+  });
+
+  /* bed board (sample data) */
+  var states = {2:'crit',5:'crit',9:'clean',14:'clean',20:'clean'}, free = {4:1,11:1,17:1,18:1,24:1,26:1};
+  var notes = {
+    crit:'Raised troponin trend, review due 08:10. Charge nurse notified.',
+    clean:'Discharged 07:05. Cleaning in progress, ready in about 25 min.',
+    occ:'Stable overnight. Planned discharge today, transport booked 11:30.',
+    free:'Clean, staffed and ready for the next admission.'
+  };
+  var bedsEl = document.getElementById('beds'), read = document.getElementById('read');
+  for (var i=1;i<=28;i++){
+    var k = states[i] || (free[i] ? 'free' : 'occ');
+    var b = document.createElement('button'); b.type='button'; b.id='bed-'+i;
+    b.className = 'bed ' + (k==='free'?'':k); b.textContent = '4B-'+(i<10?'0'+i:i); b.dataset.k=k;
+    b.setAttribute('aria-label','Bed '+i+': '+notes[k]);
+    (function(b,i,k){ b.addEventListener('click', function(){ read.textContent = 'Bed '+i+'. '+notes[k]; }); })(b,i,k);
+    bedsEl.appendChild(b);
+  }
+  read.textContent = 'Bed 2. '+notes.crit;
+
+  /* discharge counter drifts upward */
+  var dis = document.getElementById('dis'), n = 38;
+  if(!reduce) setInterval(function(){ if(n<52){ n++; dis.textContent=n; } }, 6000);
+
+  /* ECG point field */
+  var canvas = document.getElementById('scene');
+  var running = true, renderer, scene, camera, mat, pts;
+  function init(){
+    if (typeof THREE === 'undefined') return false;
+    try { renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true}); } catch(e){ return false; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42,1,0.1,100);
+    var NX=260, NZ=70, pos=new Float32Array(NX*NZ*3), seed=new Float32Array(NX*NZ), k=0;
+    for(var z=0;z<NZ;z++) for(var x=0;x<NX;x++){
+      pos[k*3]=(x/(NX-1)-0.5)*16; pos[k*3+1]=0; pos[k*3+2]=(z/(NZ-1)-0.5)*6.5; seed[k]=Math.random(); k++;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('aSeed',new THREE.BufferAttribute(seed,1));
+    mat = new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+      uniforms:{uT:{value:0},uPx:{value:window.devicePixelRatio||1}},
+      vertexShader:[
+        'uniform float uT; uniform float uPx; attribute float aSeed; varying float vH; varying float vF;',
+        'float gauss(float x,float c,float w){float d=(x-c)/w;return exp(-d*d);}',
+        'float ecg(float p){',
+        ' return 0.14*gauss(p,0.18,0.045) -0.12*gauss(p,0.355,0.012) +1.0*gauss(p,0.385,0.012) -0.28*gauss(p,0.415,0.014) +0.26*gauss(p,0.62,0.07);}',
+        'void main(){',
+        ' vec3 p=position;',
+        ' float ph=fract(p.x*0.11 - uT*0.16 + p.z*0.035);',
+        ' float lane=exp(-pow(p.z*0.55,2.0));',
+        ' float h=ecg(ph)*2.1*lane;',
+        ' h+=0.05*sin(p.x*1.3+uT*0.6+p.z*2.0)*(1.0-lane*0.6);',
+        ' p.y=h; vH=h; vF=lane;',
+        ' vec4 mv=modelViewMatrix*vec4(p,1.0);',
+        ' gl_PointSize=(1.6+aSeed*1.2+abs(h)*2.6)*uPx*(9.0/-mv.z);',
+        ' gl_Position=projectionMatrix*mv;}'
+      ].join('\n'),
+      fragmentShader:[
+        'varying float vH; varying float vF;',
+        'void main(){',
+        ' vec2 c=gl_PointCoord-0.5; float d=length(c); if(d>0.5) discard;',
+        ' float a=smoothstep(0.5,0.0,d);',
+        ' vec3 base=vec3(0.12,0.55,0.50); vec3 hot=vec3(0.75,1.0,0.93); vec3 warm=vec3(1.0,0.48,0.36);',
+        ' vec3 col=mix(base,hot,clamp(abs(vH)*0.9,0.0,1.0)); col=mix(col,warm,smoothstep(1.5,2.1,vH)*0.7);',
+        ' gl_FragColor=vec4(col,a*(0.28+vF*0.55+abs(vH)*0.4));}'
+      ].join('\n')
+    });
+    pts = new THREE.Points(g,mat); pts.rotation.y=-0.25; scene.add(pts);
+    resize(); return true;
+  }
+  function resize(){
+    var w=hero.clientWidth, h=hero.clientHeight;
+    if(renderer){ renderer.setSize(w,h,false); camera.aspect=w/h;
+      var narrow = w<900;
+      camera.position.set(narrow?0:2.2, narrow?4.6:3.4, narrow?15:10.5);
+      camera.lookAt(narrow?0:1.6, 0.2, 0); camera.updateProjectionMatrix(); }
+  }
+  addEventListener('resize', resize);
+  var ok = init(), last=0, t0=performance.now();
+  var vis = true;
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ vis=e[0].isIntersecting; }).observe(hero);
+  function frame(now){
+    requestAnimationFrame(frame);
+    px += (tx-px)*0.06; py += (ty-py)*0.06;
+    hero.style.setProperty('--px',px.toFixed(3)); hero.style.setProperty('--py',py.toFixed(3));
+    if(!vis) return;
+    dockFrame();
+    if(ok){
+      var t = reduce ? 4 : (now-t0)/1000;
+      mat.uniforms.uT.value = t;
+      pts.rotation.y = -0.25 + px*0.12; pts.rotation.x = py*0.05;
+      renderer.render(scene,camera);
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var API = (window.API_BASE||'').replace(/\/$/,''); if(!API) return;
+  function j(path,opt){
+    opt = opt||{}; var tk=''; try{tk=localStorage.getItem('hms_token')||''}catch(e){} if(!tk){ location.href='login.html'; return Promise.reject(new Error('Login required')); } opt.headers = {'Content-Type':'application/json','Authorization':'Bearer '+tk};
+    return fetch(API+path,opt).then(function(r){ return r.json().catch(function(){return {}}).then(function(b){ if(r.status===401){ try{localStorage.removeItem('hms_token')}catch(e){} location.href='login.html'; } if(!r.ok) throw new Error(b.error||('Request failed ('+r.status+')')); return b; }); });
+  }
+  function el(tag,props,kids){ var e=document.createElement(tag); props=props||{};
+    Object.keys(props).forEach(function(k){ if(k==='text') e.textContent=props[k]; else if(k==='onclick') e.onclick=props[k]; else e.setAttribute(k,props[k]); });
+    (kids||[]).forEach(function(c){ e.appendChild(c); }); return e; }
+  var bedsEl=document.getElementById('beds'), read=document.getElementById('read'), act=document.getElementById('act'), cnt=document.getElementById('cnt');
+  var title=document.querySelector('.board h3 span');
+  var S={wards:[],wardId:null,beds:[],open:[],patients:[],doctors:[]};
+  var sel=el('select',{'class':'wsel','id':'wardSel','aria-label':'Ward'}); bedsEl.parentNode.insertBefore(sel,bedsEl);
+  sel.onchange=function(){ S.wardId=+sel.value; refresh(); };
+
+  function say(msg,bad){ read.textContent=msg; read.className='readout'+(bad?' err':''); }
+  function renderOcc(rows){
+    var card=document.querySelector('.card[aria-label="Ward occupancy"]'); if(!card) return;
+    [].forEach.call(card.querySelectorAll('.ward'),function(n){ n.remove(); });
+    var note=card.querySelector('.note');
+    rows.forEach(function(r){
+      var pct=r.total? Math.round(100*r.occupied/r.total):0;
+      var bar=el('div',{'class':'bar'},[el('i',{style:'--w:'+pct+'%;'+(pct>=85?'--fill:#e2684a':'')})]);
+      card.insertBefore(el('div',{'class':'ward'},[el('span',{text:r.ward}),el('span',{text:r.occupied+' / '+r.total}),bar]),note);
+    });
+    note.textContent='Live data from the hospital API.';
+  }
+  function renderBeds(){
+    bedsEl.textContent='';
+    var w=S.wards.filter(function(x){return x.id===S.wardId})[0]; if(w) title.textContent=w.name;
+    cnt.textContent=S.beds.length+' beds';
+    S.beds.forEach(function(b){
+      var cls='bed'+(b.status==='OCCUPIED'?' occ':b.status==='CLEANING'?' clean':'');
+      var btn=el('button',{type:'button','class':cls,text:b.label,'aria-label':'Bed '+b.label+', '+b.status.toLowerCase()});
+      btn.onclick=function(){ pick(b); }; bedsEl.appendChild(btn);
+    });
+  }
+  function pick(b){
+    act.textContent='';
+    if(b.status==='OCCUPIED'){
+      var adm=S.open.filter(function(a){return a.bed.id===b.id})[0];
+      say(adm? ('Bed '+b.label+': '+adm.patient.fullName+' under '+adm.doctor.fullName+'. '+(adm.diagnosis||'')) : 'Bed '+b.label+' is occupied.');
+      if(adm) act.appendChild(el('button',{type:'button',text:'Discharge patient',onclick:function(){ run(j('/api/admissions/'+adm.id+'/discharge',{method:'POST'}),'Discharged. Bed '+b.label+' is awaiting cleaning.'); }}));
+    } else if(b.status==='CLEANING'){
+      say('Bed '+b.label+' is awaiting cleaning.');
+      act.appendChild(el('button',{type:'button',text:'Mark bed clean',onclick:function(){ run(j('/api/beds/'+b.id+'/clean',{method:'POST'}),'Bed '+b.label+' is free.'); }}));
+    } else {
+      say('Bed '+b.label+' is free. Admit a patient:');
+      var inAdm={}; S.open.forEach(function(a){ inAdm[a.patient.id]=1; });
+      var ps=el('select',{id:'admPatient','aria-label':'Patient'}); S.patients.filter(function(p){return !inAdm[p.id]}).forEach(function(p){ ps.appendChild(el('option',{value:p.id,text:p.fullName+' ('+p.mrn+')'})); });
+      var ds=el('select',{id:'admDoctor','aria-label':'Doctor'}); S.doctors.filter(function(d){return d.active}).forEach(function(d){ ds.appendChild(el('option',{value:d.id,text:d.fullName+', '+d.specialization})); });
+      var dx=el('input',{id:'admDx',type:'text',placeholder:'Diagnosis','aria-label':'Diagnosis'});
+      act.appendChild(ps); act.appendChild(ds); act.appendChild(dx);
+      act.appendChild(el('button',{type:'button',text:'Admit to '+b.label,onclick:function(){
+        run(j('/api/admissions',{method:'POST',body:JSON.stringify({patientId:+ps.value,bedId:b.id,doctorId:+ds.value,diagnosis:dx.value})}),'Admitted to '+b.label+'.');
+      }}));
+    }
+  }
+  function run(p,okMsg){ p.then(function(){ return refresh(); }).then(function(){ act.textContent=''; say(okMsg); }).catch(function(e){ say(e.message,true); }); }
+  function refresh(){
+    return Promise.all([j('/api/wards/'+S.wardId+'/beds'),j('/api/admissions/open'),j('/api/wards/occupancy'),j('/api/patients')]).then(function(r){
+      S.beds=r[0]; S.open=r[1]; S.patients=r[3]; renderOcc(r[2]); renderBeds();
+    });
+  }
+  Promise.all([j('/api/wards'),j('/api/doctors')]).then(function(r){
+    S.wards=r[0]; S.doctors=r[1];
+    if(!S.wards.length) return;
+    S.wards.forEach(function(w){ sel.appendChild(el('option',{value:w.id,text:w.name})); });
+    var pref=S.wards.filter(function(w){return /cardio/i.test(w.name)})[0]||S.wards[0];
+    S.wardId=pref.id; sel.value=pref.id;
+    return refresh().then(function(){ say('Live data connected. Select a bed.'); var f=document.querySelector('footer span:last-child'); if(f) f.textContent='Connected to the hospital API.'; });
+  }).catch(function(){ /* API not reachable: the sample board stays */ });
+})();
+</script>

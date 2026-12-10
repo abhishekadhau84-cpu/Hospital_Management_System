@@ -1,0 +1,490 @@
+<title>Abhishek Adhau Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500&display=swap">
+<style>
+/* Layout: one smooth-scrolling page of anchored scenes (home, about, projects, skills, education, achievements, contact) under a floating dock; dark ink with amber accent. */
+:root{
+  --ink:#0a0f1c; --ink-2:#111a2e; --line:rgba(235,240,255,.14);
+  --fg:#f4f6ff; --fg-soft:rgba(244,246,255,.72); --fg-faint:rgba(244,246,255,.46);
+  --paper:#f2efe8; --paper-ink:#141a2b; --paper-soft:#5b6279;
+  --accent:#ffb347; --accent-2:#7aa2ff;
+  --font:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--font);font-weight:300;line-height:1.55;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto}
+.full{margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+
+.progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform-origin:0 50%;transform:scaleX(0)}
+
+/* dock */
+.dockbar{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top,0px));z-index:50;display:flex;justify-content:center;padding-inline:max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.dock{pointer-events:auto;display:flex;align-items:center;gap:4px;padding:8px;border-radius:22px;
+  background:rgba(17,26,46,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);position:relative;max-width:100%}
+.dock::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--ang,0deg),transparent 0 70%,rgba(255,179,71,.95) 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--paper);display:grid;place-items:center;flex:none;font-weight:500;font-size:15px;color:var(--paper-ink);letter-spacing:-.04em;text-decoration:none}
+.dock a.item{display:block;padding:10px 14px;border-radius:14px;text-decoration:none;font-size:14px;color:var(--fg-soft);transform:scale(var(--s,1));transform-origin:50% 100%;transition:background .25s,color .25s;white-space:nowrap}
+.dock a.item:hover{color:var(--fg)}
+.dock a.item.on{background:var(--paper);color:var(--paper-ink);font-weight:400}
+
+/* hero */
+.hero{position:relative;min-height:760px;height:min(100vh,900px);padding-inline:max(16px,env(safe-area-inset-left,0px));overflow:hidden;
+  background:radial-gradient(90% 70% at 70% 40%,#1a2750 0%,var(--ink) 70%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,15,28,.85) 0%,rgba(10,15,28,.35) 45%,transparent 70%),linear-gradient(0deg,var(--ink) 0%,transparent 22%)}
+.hero-in{position:relative;z-index:2;max-width:1280px;margin:0 auto;height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:1fr auto;gap:0 40px;padding-block:96px 40px}
+.copy{align-self:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:400;display:flex;align-items:center;gap:10px;margin:0 0 22px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:beat 1.6s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(255,179,71,.55)}70%,100%{box-shadow:0 0 0 12px rgba(255,179,71,0)}}
+h1{font-weight:300;font-size:clamp(40px,6.2vw,92px);line-height:1;letter-spacing:-.035em;margin:0 0 26px;text-wrap:balance}
+h1 .ln{display:block;overflow:hidden;padding-bottom:.08em}
+h1 .ln span{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+h1 .ln:nth-child(2) span{animation-delay:.12s}
+h1 em{font-style:normal;color:var(--accent)}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+.lede{max-width:48ch;font-size:clamp(15px,1.5vw,19px);color:var(--fg-soft);margin:0 0 32px;animation:fade .9s .35s both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .cta{animation:fade .9s .5s both}
+
+.btn{--mx:50%;--my:50%;position:relative;display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;border:0;cursor:pointer;
+  font:400 15px var(--font);text-decoration:none;color:#2a1a00;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120px 90px at var(--mx) var(--my),#fff 0%,rgba(255,255,255,0) 70%),linear-gradient(135deg,#ffe3b5 0%,#ffb347 40%,#fff0d6 55%,#f39a1e 100%);
+  box-shadow:0 10px 30px -8px rgba(255,179,71,.5),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{color:var(--fg);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(10px)}
+.btn.ghost::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110px 80px at var(--mx) var(--my),rgba(122,162,255,.35),transparent 70%)}
+.rip{position:absolute;left:var(--mx);top:var(--my);width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.7);opacity:0;z-index:-1}
+@keyframes rip{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(30)}}
+
+.cards{align-self:center;justify-self:end;display:grid;gap:16px;width:min(100%,400px);transform:translate3d(calc(var(--px,0)*10px),calc(var(--py,0)*8px),0)}
+.card{background:var(--paper);color:var(--paper-ink);border-radius:22px;padding:22px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6);animation:fade .9s both}
+.card:nth-child(1){animation-delay:.6s}.card:nth-child(2){animation-delay:.75s;margin-left:36px}
+.card h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:400;color:var(--paper-soft);margin:0 0 14px;display:flex;justify-content:space-between;gap:8px}
+.card .role{font-size:26px;font-weight:300;letter-spacing:-.02em;line-height:1.15;margin:0 0 6px}
+.card p{margin:0;font-size:14px;color:var(--paper-soft)}
+.card p.role{color:var(--paper-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-size:12px;padding:4px 11px;border-radius:99px;background:rgba(20,26,43,.08);color:var(--paper-ink);font-weight:400}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,179,71,.28);color:#6a4200;font-weight:400}
+.scroll-cue{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 40px;color:var(--fg-faint);font-size:13px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px}
+.scroll-cue b{color:var(--fg);font-weight:400}
+
+/* sections */
+section.s{padding-block:clamp(72px,10vw,130px);scroll-margin-top:0}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:16px}
+.t{font-weight:300;font-size:clamp(30px,4.6vw,64px);letter-spacing:-.03em;line-height:1.05;margin:0 0 18px;max-width:20ch;text-wrap:balance}
+.t .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em}
+.t .w>span{display:inline-block}
+.sub{color:var(--fg-soft);max-width:58ch;margin:0 0 44px}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:56px;align-items:start}
+.about p{font-size:clamp(17px,1.9vw,24px);line-height:1.5;color:var(--fg-soft);margin:0;max-width:34em}
+.about p b{color:var(--fg);font-weight:400}
+.stats{display:grid;gap:0}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.stat:last-child{border-bottom:1px solid var(--line)}
+.stat .n{font-size:clamp(40px,5vw,64px);font-weight:300;letter-spacing:-.04em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.stat span.d{color:var(--fg-soft);font-size:14px;text-align:right;max-width:20ch}
+
+/* stacked projects */
+.stack{display:grid;gap:0}
+.pcard{position:sticky;top:calc(96px + var(--i)*16px);margin-bottom:28px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:28px;padding:34px;border:1px solid var(--line);border-radius:26px;background:var(--ink-2);box-shadow:0 -20px 50px -20px rgba(0,0,0,.6);transform-origin:50% 0;min-height:340px}
+.pcard h3{margin:8px 0 6px;font-weight:400;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em}
+.pcard .kind{color:var(--fg-soft);font-size:14px;margin:0}
+.pcard ul{margin:0;padding-left:18px;color:var(--fg-soft);display:grid;gap:10px;font-size:15px}
+.pcard ul b{color:var(--fg);font-weight:400}
+.pcard .chips{grid-column:2;margin-top:auto}
+.pcard .chip{background:rgba(122,162,255,.14);color:#cfdcff}
+.pnum{font-size:clamp(64px,9vw,120px);font-weight:200;letter-spacing:-.05em;line-height:.9;color:rgba(255,179,71,.18);margin-top:auto}
+.pleft{display:flex;flex-direction:column;min-width:0}
+
+/* skills */
+.marq{overflow:hidden;border-block:1px solid var(--line);padding-block:18px;margin-bottom:44px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq div{display:flex;gap:44px;width:max-content;animation:mq 32s linear infinite;font-size:clamp(26px,3.4vw,44px);font-weight:300;letter-spacing:-.02em;color:var(--fg-faint)}
+.marq span:nth-child(3n){color:var(--accent)}
+.marq.rev div{animation-direction:reverse;animation-duration:40s}
+@keyframes mq{to{transform:translateX(-50%)}}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.sk{background:var(--ink-2);border:1px solid var(--line);border-radius:22px;padding:26px;min-width:0}
+.sk h3{margin:0 0 14px;font-weight:400;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-faint)}
+.sk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sk li{padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;transition:border-color .2s,color .2s}
+.sk li:hover{border-color:var(--accent);color:var(--accent)}
+.soft{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.soft span{padding:8px 16px;border-radius:99px;background:var(--ink-2);font-size:14px;color:var(--fg-soft)}
+
+/* education timeline */
+.tl{position:relative;padding-left:44px;display:grid;gap:36px;max-width:820px}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl .fill{position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--accent),var(--accent-2));transform-origin:50% 0;transform:scaleY(0)}
+.tl-i{position:relative;display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px}
+.tl-i::before{content:"";position:absolute;left:-44px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);border:2px solid var(--line);transition:border-color .4s,background .4s}
+.tl-i.hit::before{border-color:var(--accent);background:var(--accent)}
+.tl-i time{color:var(--accent);font-size:14px;padding-top:4px;font-variant-numeric:tabular-nums}
+.tl-i b{display:block;font-weight:400;font-size:clamp(18px,2vw,24px);letter-spacing:-.01em}
+.tl-i span{display:block;color:var(--fg-soft);font-size:15px}
+.tl-i .sc{color:var(--fg);margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* achievements */
+.ach{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.ach li{padding:26px;border-radius:22px;background:var(--ink-2);border:1px solid var(--line);font-size:17px;line-height:1.4;display:flex;flex-direction:column;gap:20px;min-height:200px;transition:border-color .25s}
+.ach li:hover{border-color:rgba(255,179,71,.5)}
+.ach li small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.ach li span{margin-top:auto}
+
+/* contact */
+.end{padding-block:clamp(72px,10vw,130px);border-top:1px solid var(--line)}
+.end h2{font-weight:300;font-size:clamp(34px,6vw,84px);letter-spacing:-.035em;line-height:1;margin:0 0 32px;max-width:16ch;text-wrap:balance}
+.contact{display:grid;gap:12px;margin:0 0 32px;font-size:16px}
+.contact div{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.contact .k{width:80px;color:var(--fg-faint);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.contact .v{overflow-wrap:anywhere;min-width:0}
+.copy-btn{font:400 12px var(--font);padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--fg-soft);cursor:pointer}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+footer{padding-block:28px 40px;color:var(--fg-faint);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+@media (max-width:900px){
+  .hero{height:auto;min-height:0}
+  .hero-in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:28px;padding-block:96px 28px}
+  .cards{justify-self:stretch;width:100%}.card:nth-child(2){margin-left:0}
+  .dock{overflow-x:auto;scrollbar-width:none}.dock::-webkit-scrollbar{display:none}
+  .dock a.item{padding:9px 11px;font-size:13px;transform:none}
+  .about{grid-template-columns:minmax(0,1fr);gap:36px}
+  .pcard{grid-template-columns:minmax(0,1fr);padding:24px;top:calc(84px + var(--i)*10px)}.pcard .chips{grid-column:1}.pnum{display:none}
+  .tl-i{grid-template-columns:minmax(0,1fr);gap:2px}
+  .hero::after{background:linear-gradient(0deg,var(--ink) 0%,rgba(10,15,28,.55) 60%,rgba(10,15,28,.7) 100%)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.marq div{animation:none!important}}
+</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r149/three.min.js"></script>
+<script>
+(function(){
+var React = window.React, ReactDOM = window.ReactDOM;
+var useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+var html = window.htm.bind(React.createElement);
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- content (from the resume) ---------- */
+var SECTIONS = [['home','Home'],['about','About'],['projects','Projects'],['skills','Skills'],['education','Education'],['achievements','Achievements'],['contact','Contact']];
+var PROJECTS = [
+  {t:'Food Delivery Application', k:'Full-stack project', b:['Built with **Java, Spring Boot, React.js, JDBC and MySQL**.','Wrote **REST APIs** for authentication, menu management, cart operations and order processing.','Designed a responsive UI and used MySQL for data storage and retrieval.'], c:['Java','Spring Boot','JDBC','MySQL','React.js','HTML','CSS','JavaScript','GitHub']},
+  {t:'Bank Management System', k:'SQL and MySQL', b:['Designed a **relational database** for customer accounts, transactions and loan records.','Wrote SQL queries for retrieval, updates and banking operations.','Added relationships, constraints and query optimization to keep data accurate and fast.'], c:['SQL','MySQL','DBMS','Database design']},
+  {t:'Movie Ticket Booking System', k:'Java and SQL', b:['Built a booking app for **movie scheduling and ticket reservations**.','Used **OOP concepts** to manage seat allocation and customer bookings.','Integrated a **relational database** for storage, retrieval and management.'], c:['Java','MySQL','JDBC','OOP','DBMS']}
+];
+var SKILLS = [['Languages and database',['Java','SQL','JavaScript']],['Frontend',['HTML5','CSS3']],['Core concepts',['OOP','DBMS','DSA']],['Technologies',['JDBC','REST APIs']],['Tools',['Git','GitHub','VS Code','Eclipse']]];
+var MARQ = ['Java','SQL','MySQL','JavaScript','Spring Boot','React.js','JDBC','REST APIs','HTML5','CSS3','Git','GitHub'];
+var SOFT = ['Effective communication','Problem solving','Time management','Critical thinking','Teamwork','Leadership','Adaptability'];
+var EDU = [
+  {y:'2021 – 2025', n:'Prof. Ram Meghe Institute of Technology and Research', d:'B.E. in Electronics and Telecommunication, Badnera-Amravati', s:'CGPA 6.5'},
+  {y:'2020 – 2021', n:'Prabodhan Jr College', d:'HSc, Daryapur', s:'86.17%'},
+  {y:'SSC', n:'Adarsh High School', d:'State Board, Daryapur', s:'67.2%'}
+];
+var ACH = [['Publication','Published research paper for "AI Powered Smart Shopping Trolley".'],['Hackathon','Presented a project at the Smart India Hackathon.'],['Leadership','Sponsorship Coordinator for the MITRA Tournament for 2 years.'],['Certification','Completed the Java Fullstack course at Naresh IT, Hyderabad.']];
+var STATS = [[3,'','Projects built with Java, SQL and React'],[1,'','Published research paper'],[2,' yrs','As sponsorship coordinator, MITRA Tournament']];
+
+function rich(s){ return s.split('**').map(function(p,i){ return i%2 ? html`<b key=${i}>${p}</b>` : p; }); }
+function words(s){ return s.split(' ').map(function(w,i){ return html`<span class="w" key=${i}><span>${w}</span></span>${' '}`; }); }
+
+/* ---------- components ---------- */
+function Dock(props){
+  var ref = useRef(null);
+  useEffect(function(){
+    var dock = ref.current, items = [].slice.call(dock.querySelectorAll('.item')), mx = -9999;
+    var st = items.map(function(){return {v:1}}), raf, alive = true;
+    function onMove(e){ mx = e.clientX;
+      var r = dock.getBoundingClientRect();
+      dock.style.setProperty('--ang', (Math.atan2(e.clientY-(r.top+r.height/2), e.clientX-(r.left+r.width/2))*180/Math.PI+90)+'deg'); }
+    function onLeave(){ mx = -9999; }
+    dock.addEventListener('pointermove', onMove); dock.addEventListener('pointerleave', onLeave);
+    function loop(){ if(!alive) return; raf = requestAnimationFrame(loop);
+      if(innerWidth<=900 || reduce) return;
+      var busy = false;
+      items.forEach(function(el,i){ var r = el.getBoundingClientRect(), d = Math.abs(mx-(r.left+r.width/2));
+        var t = mx>-999 ? 1+0.16*Math.max(0,1-d/120) : 1; st[i].v += (t-st[i].v)*0.18;
+        if(Math.abs(t-st[i].v)>0.001 || t!==1) el.style.setProperty('--s', st[i].v.toFixed(3)); });
+    }
+    loop();
+    return function(){ alive=false; cancelAnimationFrame(raf); dock.removeEventListener('pointermove',onMove); dock.removeEventListener('pointerleave',onLeave); };
+  },[]);
+  return html`<div class="dockbar"><nav class="dock" aria-label="Sections" ref=${ref}>
+    <a class="mark" href="#home" data-go="home" aria-label="Home">AA</a>
+    ${SECTIONS.map(function(s){ return html`<a key=${s[0]} class=${'item'+(props.active===s[0]?' on':'')} href=${'#'+s[0]} data-go=${s[0]}>${s[1]}</a>`; })}
+  </nav></div>`;
+}
+
+function Hero(){
+  var heroRef = useRef(null), canvasRef = useRef(null);
+  useEffect(function(){
+    var hero = heroRef.current, canvas = canvasRef.current;
+    var px=0, py=0, tx=0, ty=0, alive=true, raf, vis=true;
+    function mv(e){ var r=hero.getBoundingClientRect(); tx=(e.clientX-r.left)/r.width*2-1; ty=(e.clientY-r.top)/r.height*2-1; }
+    function lv(){ tx=0; ty=0; }
+    hero.addEventListener('pointermove', mv); hero.addEventListener('pointerleave', lv);
+    var T = window.THREE, renderer=null, scene, camera, mat, pts;
+    if(T){ try{
+      renderer = new T.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      scene = new T.Scene(); camera = new T.PerspectiveCamera(42,1,0.1,100);
+      var NX=260, NZ=70, pos=new Float32Array(NX*NZ*3), seed=new Float32Array(NX*NZ), k=0;
+      for(var z=0;z<NZ;z++) for(var x=0;x<NX;x++){ pos[k*3]=(x/(NX-1)-0.5)*16; pos[k*3+1]=0; pos[k*3+2]=(z/(NZ-1)-0.5)*7; seed[k]=Math.random(); k++; }
+      var g = new T.BufferGeometry();
+      g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('aSeed',new T.BufferAttribute(seed,1));
+      mat = new T.ShaderMaterial({ transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+        uniforms:{uT:{value:0},uPx:{value:window.devicePixelRatio||1}},
+        vertexShader:[
+          'uniform float uT; uniform float uPx; attribute float aSeed; varying float vH; varying float vF;',
+          'void main(){ vec3 p=position;',
+          ' float lane=floor((p.z+3.5)*1.7);',
+          ' float speed=0.5+fract(sin(lane*12.9898)*43758.5)*0.7;',
+          ' float off=fract(sin(lane*78.233)*43758.5)*10.0;',
+          ' float x=mod(p.x+8.0-uT*speed*2.2-off,16.0)-8.0;',
+          ' float packet=exp(-pow(x*0.9,2.0));',
+          ' float swell=0.22*sin(p.x*0.7+uT*0.5)*cos(p.z*0.9+uT*0.3);',
+          ' p.y=swell+packet*1.4; vH=packet; vF=1.0-abs(p.z)/3.6;',
+          ' vec4 mv=modelViewMatrix*vec4(p,1.0);',
+          ' gl_PointSize=(1.5+aSeed*1.2+packet*3.2)*uPx*(9.0/-mv.z);',
+          ' gl_Position=projectionMatrix*mv; }'].join('\n'),
+        fragmentShader:[
+          'varying float vH; varying float vF;',
+          'void main(){ vec2 c=gl_PointCoord-0.5; float d=length(c); if(d>0.5) discard;',
+          ' float a=smoothstep(0.5,0.0,d);',
+          ' vec3 col=mix(vec3(0.32,0.45,0.85),vec3(1.0,0.72,0.28),clamp(vH*1.2,0.0,1.0));',
+          ' gl_FragColor=vec4(col,a*(0.22+clamp(vF,0.0,1.0)*0.3+vH*0.7)); }'].join('\n')});
+      pts = new T.Points(g,mat); pts.rotation.y=-0.25; scene.add(pts);
+    }catch(e){ renderer=null; } }
+    function resize(){ if(!renderer) return; var w=hero.clientWidth,h=hero.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+      var n=w<900; camera.position.set(n?0:2.2,n?4.6:3.4,n?15:10.5); camera.lookAt(n?0:1.6,0.2,0); camera.updateProjectionMatrix(); }
+    resize(); addEventListener('resize',resize);
+    var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(e){ vis=e[0].isIntersecting; }) : null; if(io) io.observe(hero);
+    var t0=performance.now();
+    function frame(now){ if(!alive) return; raf=requestAnimationFrame(frame);
+      px+=(tx-px)*0.06; py+=(ty-py)*0.06;
+      if(!vis) return;
+      hero.style.setProperty('--px',px.toFixed(3)); hero.style.setProperty('--py',py.toFixed(3));
+      if(renderer){ mat.uniforms.uT.value = reduce?4:(now-t0)/1000; pts.rotation.y=-0.25+px*0.12; pts.rotation.x=py*0.05; renderer.render(scene,camera); } }
+    raf=requestAnimationFrame(frame);
+    return function(){ alive=false; cancelAnimationFrame(raf); removeEventListener('resize',resize); hero.removeEventListener('pointermove',mv); hero.removeEventListener('pointerleave',lv); if(io) io.disconnect(); if(renderer) renderer.dispose(); };
+  },[]);
+  return html`<section id="home" class="hero full" ref=${heroRef} data-sec="home">
+    <canvas id="scene" aria-hidden="true" ref=${canvasRef}></canvas>
+    <div class="hero-in">
+      <div class="copy">
+        <p class="eyebrow"><i></i>Java and frontend developer</p>
+        <h1><span class="ln"><span>Abhishek Adhau</span></span><span class="ln"><span>builds <em>full-stack</em> apps.</span></span></h1>
+        <p class="lede">Recent B.E. Electronics and Telecommunication graduate. I work in Core Java, SQL and JavaScript, with a focus on database design, REST APIs and clean, responsive interfaces.</p>
+        <div class="cta">
+          <a class="btn" href="#projects" data-go="projects">See my projects<span class="rip"></span></a>
+          <a class="btn ghost" href="#contact" data-go="contact">Get in touch<span class="rip"></span></a>
+        </div>
+      </div>
+      <div class="cards">
+        <article class="card" aria-label="Looking for">
+          <h2><span>Open to roles</span><span class="pill">Available</span></h2>
+          <p class="role">Java Developer or Frontend Developer</p>
+          <p>Building scalable applications and user-friendly solutions.</p>
+          <div class="chips"><span class="chip">Java</span><span class="chip">SQL</span><span class="chip">JavaScript</span><span class="chip">React.js</span></div>
+        </article>
+        <article class="card" aria-label="Training">
+          <h2><span>Training</span></h2>
+          <p class="role">Java Fullstack</p>
+          <p>Course completed at Naresh IT, Hyderabad.</p>
+        </article>
+      </div>
+      <div class="scroll-cue">
+        <span><b>3</b> projects built</span>
+        <span>Published research paper on an <b>AI powered smart shopping trolley</b></span>
+        <span>Smart India Hackathon participant</span>
+      </div>
+    </div>
+  </section>`;
+}
+
+function About(){
+  return html`<section id="about" class="s wrap" data-sec="about">
+    <span class="label" data-r>About</span>
+    <div class="about">
+      <p data-r>Recent <b>B.E. Electronics and Telecommunication</b> graduate with skills in <b>Core Java, SQL, MySQL, HTML, CSS and JavaScript</b>. Knowledgeable in OOP, database management and web development, with strong problem-solving and analytical abilities. Seeking a Java Developer or Frontend Developer role to build scalable applications and user-friendly solutions.</p>
+      <div class="stats">
+        ${STATS.map(function(s,i){ return html`<div class="stat" key=${i} data-r><span class="n" data-count=${s[0]} data-suffix=${s[1]}>${s[0]+s[1]}</span><span class="d">${s[2]}</span></div>`; })}
+      </div>
+    </div>
+  </section>`;
+}
+
+function Projects(){
+  return html`<section id="projects" class="s wrap" data-sec="projects">
+    <span class="label" data-r>Projects</span>
+    <h2 class="t" data-split>${words('Projects that move data from screen to database.')}</h2>
+    <p class="sub" data-r>Each project pairs an application layer with a relational database.</p>
+    <div class="stack">
+      ${PROJECTS.map(function(p,i){ return html`<article class="pcard" key=${i} style=${{'--i':i}} data-pcard>
+        <div class="pleft"><span class="label">${p.k}</span><h3>${p.t}</h3><p class="kind">${p.c.slice(0,3).join(', ')}</p><div class="pnum" aria-hidden="true">${'0'+(i+1)}</div></div>
+        <ul>${p.b.map(function(b,j){ return html`<li key=${j}>${rich(b)}</li>`; })}</ul>
+        <div class="chips">${p.c.map(function(c){ return html`<span class="chip" key=${c}>${c}</span>`; })}</div>
+      </article>`; })}
+    </div>
+  </section>`;
+}
+
+function Skills(){
+  var row = function(rev){ var list = MARQ.concat(MARQ); return html`<div class=${'marq'+(rev?' rev':'')} aria-hidden="true"><div>${list.map(function(m,i){ return html`<span key=${i}>${m}</span>`; })}</div></div>`; };
+  return html`<section id="skills" class="s" data-sec="skills">
+    <div class="wrap"><span class="label" data-r>Skills</span>
+    <h2 class="t" data-split>${words('The toolkit behind the work.')}</h2></div>
+    ${row(false)}
+    <div class="wrap">
+      <div class="skills">${SKILLS.map(function(s,i){ return html`<div class="sk" key=${i} data-r><h3>${s[0]}</h3><ul>${s[1].map(function(x){ return html`<li key=${x}>${x}</li>`; })}</ul></div>`; })}</div>
+      <div class="soft" data-r>${SOFT.map(function(x){ return html`<span key=${x}>${x}</span>`; })}</div>
+    </div>
+  </section>`;
+}
+
+function Education(){
+  return html`<section id="education" class="s wrap" data-sec="education">
+    <span class="label" data-r>Education</span>
+    <h2 class="t" data-split>${words('From electronics to software.')}</h2>
+    <p class="sub" data-r>Electronics and Telecommunication training, with a turn towards Java and full-stack development.</p>
+    <div class="tl" data-tl><div class="fill" data-fill></div>
+      ${EDU.map(function(e,i){ return html`<div class="tl-i" key=${i} data-tli><time>${e.y}</time><div><b>${e.n}</b><span>${e.d}</span><span class="sc">${e.s}</span></div></div>`; })}
+    </div>
+  </section>`;
+}
+
+function Achievements(){
+  return html`<section id="achievements" class="s wrap" data-sec="achievements">
+    <span class="label" data-r>Achievements</span>
+    <h2 class="t" data-split>${words('Beyond the classroom.')}</h2>
+    <ul class="ach">${ACH.map(function(a,i){ return html`<li key=${i} data-r><small>${a[0]}</small><span>${a[1]}</span></li>`; })}</ul>
+  </section>`;
+}
+
+function CopyRow(props){
+  var s = useState('Copy'), label = s[0], setLabel = s[1], ref = useRef(null);
+  function click(){
+    var txt = props.value;
+    function done(){ setLabel('Copied'); setTimeout(function(){ setLabel('Copy'); },1500); }
+    function sel(){ var r=document.createRange(); r.selectNodeContents(ref.current); var g=getSelection(); g.removeAllRanges(); g.addRange(r); }
+    try{ navigator.clipboard.writeText(txt).then(done, sel); }catch(e){ sel(); }
+  }
+  return html`<div><span class="k">${props.k}</span><span class="v" ref=${ref}>${props.value}</span><button class="copy-btn" type="button" onClick=${click}>${label}</button></div>`;
+}
+
+function Contact(){
+  return html`<section id="contact" class="end wrap" data-sec="contact">
+    <span class="label" data-r>Contact</span>
+    <h2 data-split>${words('Looking for a Java or frontend developer?')}</h2>
+    <div class="contact" data-r>
+      <${CopyRow} k="Email" value="abhishekadhau84@gmail.com" />
+      <${CopyRow} k="Phone" value="+91 8459411907" />
+      <div><span class="k">LinkedIn</span><a class="v" href="https://www.linkedin.com/in/abhishek-adhau-91398a285" target="_blank" rel="noopener">linkedin.com/in/abhishek-adhau-91398a285</a></div>
+    </div>
+    <div class="cta" data-r><a class="btn" href="https://www.linkedin.com/in/abhishek-adhau-91398a285" target="_blank" rel="noopener">Connect on LinkedIn<span class="rip"></span></a><a class="btn ghost" href="#home" data-go="home">Back to top<span class="rip"></span></a></div>
+    <footer><span>Abhishek Adhau</span><span>Java developer, Amravati, Maharashtra</span></footer>
+  </section>`;
+}
+
+function App(){
+  var st = useState('home'), active = st[0], setActive = st[1];
+  var rootRef = useRef(null), progRef = useRef(null);
+  useEffect(function(){
+    var lenis = null, ctx = null, onTick = null;
+    var G = window.gsap, ST = window.ScrollTrigger;
+    var root = rootRef.current;
+
+    function goTo(id){
+      var el = document.getElementById(id); if(!el) return;
+      if(lenis){ lenis.scrollTo(el,{offset:0,duration:1.4}); }
+      else { el.scrollIntoView({behavior: reduce?'auto':'smooth'}); }
+    }
+    function onClick(e){
+      var a = e.target.closest && e.target.closest('[data-go]'); if(!a) return;
+      e.preventDefault(); goTo(a.getAttribute('data-go'));
+    }
+    root.addEventListener('click', onClick);
+    /* button sheen + ripple */
+    function btnMove(e){ var b=e.target.closest&&e.target.closest('.btn'); if(!b) return; var r=b.getBoundingClientRect(); b.style.setProperty('--mx',(e.clientX-r.left)+'px'); b.style.setProperty('--my',(e.clientY-r.top)+'px'); }
+    function btnDown(e){ var b=e.target.closest&&e.target.closest('.btn'); if(!b) return; btnMove(e); var s=b.querySelector('.rip'); if(!s) return; s.style.animation='none'; void s.offsetWidth; s.style.animation='rip .6s'; }
+    root.addEventListener('pointermove', btnMove); root.addEventListener('pointerdown', btnDown);
+
+    /* scrollspy fallback without ScrollTrigger */
+    var secs = [].slice.call(root.querySelectorAll('[data-sec]'));
+    function spy(){ var y=innerHeight*0.45, cur='home'; secs.forEach(function(s){ if(s.getBoundingClientRect().top<=y) cur=s.getAttribute('data-sec'); }); setActive(cur); }
+    addEventListener('scroll', spy, {passive:true}); spy();
+
+    if(G && ST && !reduce){
+      G.registerPlugin(ST);
+      if(window.Lenis){
+        lenis = new window.Lenis({lerp:0.09, smoothWheel:true});
+        lenis.on('scroll', ST.update);
+        onTick = function(t){ lenis.raf(t*1000); }; G.ticker.add(onTick); G.ticker.lagSmoothing(0);
+      }
+      ctx = G.context(function(){
+        /* progress bar */
+        G.to(progRef.current,{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:0.2}});
+        /* generic reveals */
+        G.utils.toArray('[data-r]').forEach(function(el){
+          G.from(el,{y:36,opacity:0.2,duration:0.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+        });
+        /* heading word rise */
+        G.utils.toArray('[data-split]').forEach(function(h){
+          G.from(h.querySelectorAll('.w>span'),{yPercent:110,duration:0.9,ease:'power4.out',stagger:0.05,scrollTrigger:{trigger:h,start:'top 88%',once:true}});
+        });
+        /* count-ups */
+        G.utils.toArray('[data-count]').forEach(function(el){
+          var end = +el.getAttribute('data-count'), suf = el.getAttribute('data-suffix')||'', o={v:0};
+          G.to(o,{v:end,duration:1.4,ease:'power2.out',onUpdate:function(){ el.textContent = Math.round(o.v)+suf; },scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+        });
+        /* stacked project cards recede as the next one arrives */
+        var cards = G.utils.toArray('[data-pcard]');
+        cards.forEach(function(c,i){ var nx = cards[i+1]; if(!nx) return;
+          G.to(c,{scale:0.94,opacity:0.55,ease:'none',scrollTrigger:{trigger:nx,start:'top 80%',end:'top 20%',scrub:true}}); });
+        /* education line draws as you scroll */
+        var tl = root.querySelector('[data-tl]');
+        if(tl){
+          G.to(tl.querySelector('[data-fill]'),{scaleY:1,ease:'none',scrollTrigger:{trigger:tl,start:'top 70%',end:'bottom 70%',scrub:true}});
+          G.utils.toArray('[data-tli]').forEach(function(it){ ST.create({trigger:it,start:'top 70%',onEnter:function(){it.classList.add('hit')},onLeaveBack:function(){it.classList.remove('hit')}}); });
+        }
+        /* hero copy drifts on scroll */
+        G.to('.hero .copy',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+      }, root);
+    }
+
+    return function(){
+      root.removeEventListener('click', onClick); root.removeEventListener('pointermove', btnMove); root.removeEventListener('pointerdown', btnDown);
+      removeEventListener('scroll', spy);
+      if(ctx) ctx.revert(); if(onTick && G) G.ticker.remove(onTick); if(lenis) lenis.destroy();
+    };
+  },[]);
+  return html`<div ref=${rootRef}>
+    <div class="progress" ref=${progRef} aria-hidden="true"></div>
+    <${Dock} active=${active} />
+    <${Hero} /><${About} /><${Projects} /><${Skills} /><${Education} /><${Achievements} /><${Contact} />
+  </div>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+})();
+</script>
